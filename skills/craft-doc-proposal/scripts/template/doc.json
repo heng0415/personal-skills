@@ -1,0 +1,16 @@
+{
+  "title": "知识助手建设方案建议书",
+  "subtitle": "让每个人都问得到答案",
+  "version": "v1.0",
+  "date": "2026 年 11 月",
+  "file": "知识助手_方案建议书_{版本}_v1.0.docx",
+  "sign": "晨光科技",
+  "audience": "external",
+  "terms": "terms.json",
+  "allow_price": true,
+  "font": "Microsoft YaHei",
+  "variants": [
+    { "key": "direct", "name": "直销版", "submitter": "晨光科技", "sign": "晨光科技" },
+    { "key": "partner", "name": "伙伴版", "submitter": "（提交方名称）", "sign": "（提交方名称）" }
+  ]
+}

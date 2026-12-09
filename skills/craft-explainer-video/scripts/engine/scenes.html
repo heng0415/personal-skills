@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>视频画面（由 capture.js 逐帧渲染，也可直接在浏览器打开调试：scenes.html#s01@3.5）</title>
+<style>
+  /* 两套主题：深色（默认，对外方案、大屏）与浅色（以浅色产品截图为主的片子用浅色，深底配浅图对比太强）。
+     字号下限（1080p）：卡片标题 ≥ 28px、正文 ≥ 22px、注释与来源 ≥ 18px。 */
+  :root { --bg0: #06101f; --bg1: #0b1d3a; --text: #f3f6fb; --muted: #a9b8d0; --dim: #6c7c96; --accent: #4c8dff; --accent2: #2d5fd6;
+    --card: rgba(255,255,255,.06); --line: rgba(255,255,255,.16); --grid: rgba(255,255,255,.035); --ok: #5bd69e; --bad: #f07070; --panel: #12264a; }
+  body.light { --bg0: #f3f6fa; --bg1: #ffffff; --text: #0b1b33; --muted: #44536b; --dim: #7a889e; --accent: #2459e8; --accent2: #17388f;
+    --card: #ffffff; --line: #d5deea; --grid: rgba(20,40,75,.045); --ok: #1f9e6e; --bad: #d64545; --panel: #17388f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg0); }
+  body { font-family: 'Noto Sans CJK SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+  #stage { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, var(--bg1), var(--bg0)); }
+  #grid { position: absolute; inset: 0; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 80px 80px; }
+  #scene { position: absolute; inset: 0; }
+  .layer, .svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .svg { overflow: visible; }
+  .svg * { transform-box: fill-box; transform-origin: center; }
+  .abs { position: absolute; transform-origin: 50% 50%; }
+
+  /* 外框：标识、进度、标题、字幕 */
+  #chrome { position: absolute; inset: 0; pointer-events: none; }
+  #lockup { position: absolute; left: 60px; top: 38px; height: 36px; display: flex; align-items: center; gap: 16px; }
+  #lockup img { height: 36px; display: block; }                 /* 多个标识等高：标识图先裁掉透明边 */
+  #lockup i { width: 2px; height: 36px; background: var(--line); }
+  #prog { position: absolute; left: 0; top: 0; width: 1920px; height: 100px; }
+  .st { position: absolute; top: 32px; width: 160px; margin-left: -80px; text-align: center; font-size: 20px; color: var(--dim); white-space: nowrap; }
+  .st i { display: block; width: 12px; height: 12px; border-radius: 50%; margin: 0 auto 7px; background: var(--line); border: 2px solid var(--dim); }
+  .st.past { color: var(--muted); } .st.past i { background: var(--muted); border-color: var(--muted); }
+  .st.cur { color: var(--accent); font-weight: 700; } .st.cur i { background: var(--accent); border-color: var(--accent); }
+  #progline { position: absolute; top: 37px; height: 2px; background: var(--line); }
+  #progfill { position: absolute; top: 37px; height: 2px; background: var(--accent); }
+  #headline { position: absolute; left: 80px; top: 112px; display: flex; align-items: center; gap: 18px; }
+  #headline .k { font-size: 22px; color: #fff; background: var(--accent2); border-radius: 8px; padding: 4px 12px; font-weight: 700; }
+  #headline .h { font-size: 44px; font-weight: 700; letter-spacing: .5px; white-space: nowrap; }
+  #subs { position: absolute; left: 0; right: 0; top: 968px; text-align: center; }
+  /* 字幕：一行、不换行；浅色主题也用深色底条，保证看得清 */
+  #subs span { display: inline-block; white-space: nowrap; font-size: 38px; line-height: 1.35; padding: 8px 30px; border-radius: 14px; background: rgba(4, 10, 22, .82); color: #fff; letter-spacing: .5px; }
+
+  /* 组件 */
+  .card { position: absolute; border-radius: 18px; background: var(--card); border: 1.5px solid var(--line); padding: 20px 24px; transform-origin: 50% 50%; }
+  body.light .card { box-shadow: 0 8px 24px rgba(20,40,75,.08); }
+  /* 高亮：当前讲到的那一条描边发亮，--hl 由引擎按时间写入（0–1） */
+  .card::after, .chip::after { content: ''; position: absolute; inset: -3px; border: 3px solid var(--accent); border-radius: inherit; opacity: var(--hl, 0); box-shadow: 0 0 30px var(--accent); pointer-events: none; }
+  .card .card, .card .chip { --hl: 0; }
+  .card.solid { border: none; background: var(--accent2); color: #fff; }
+  .card.tint { border-color: var(--accent); }
+  .card.center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .card.row { display: flex; align-items: center; gap: 18px; }
+  .t1 { font-size: 34px; font-weight: 700; line-height: 1.3; }
+  .t2 { font-size: 28px; font-weight: 700; line-height: 1.35; }
+  .b { font-size: 24px; line-height: 1.5; color: var(--muted); }
+  .cap { font-size: 20px; color: var(--dim); }
+  .acc { color: var(--accent); }
+  .chip { position: absolute; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-size: 23px; padding: 0 20px; height: 44px;
+    background: var(--card); border: 1.5px solid var(--line); color: var(--text); transform-origin: 50% 50%; white-space: nowrap; }
+  .chip.solid { background: var(--accent2); border: none; color: #fff; font-weight: 700; }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; background: var(--accent2); color: #fff; font-weight: 700; font-size: 23px; flex: none; }
+  .frame { position: absolute; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 24px 60px rgba(0,0,0,.35), 0 0 0 1.5px var(--line); transform-origin: 50% 50%; }
+  .frame .bar { height: 34px; background: #e9edf3; display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+  .frame .bar b { width: 12px; height: 12px; border-radius: 50%; background: #c9d1dc; display: inline-block; }
+  .frame .bar span { margin-left: 12px; font-size: 18px; color: #5d6b80; }
+  .frame .vp { position: relative; overflow: hidden; }
+  .frame .vp img { display: block; width: 100%; }
+  .frame .note { position: absolute; right: 12px; bottom: 12px; font-size: 18px; color: #fff; background: rgba(12, 24, 48, .78); padding: 4px 12px; border-radius: 8px; }
+  /* 聚光框：大图不动，讲到哪一块，框移到哪一块，其余压暗 */
+  .spot { position: absolute; border: 4px solid var(--accent); border-radius: 12px; pointer-events: none; box-shadow: 0 0 0 4000px rgba(3, 8, 20, .5), 0 0 30px var(--accent); }
+  body.light .spot { box-shadow: 0 0 0 4000px rgba(11, 27, 51, .36), 0 0 30px var(--accent); }
+  .spot b { position: absolute; left: -18px; top: -18px; width: 40px; height: 40px; border-radius: 50%; background: var(--accent2); color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+  /* 关键词动效：文字是画面主体，整句留给字幕 */
+  .kw { position: absolute; white-space: nowrap; font-weight: 800; line-height: 1.15; transform-origin: 50% 50%; }
+  .kw small { display: block; font-size: 30px; font-weight: 500; color: var(--muted); margin-top: 10px; text-align: center; }
+  .kw .strike { position: absolute; left: -4%; right: -4%; top: 52%; height: 8px; background: var(--bad); border-radius: 4px; transform-origin: 0 50%; }
+  .vbar { position: absolute; border-radius: 8px; background: var(--accent); transform-origin: 0 50%; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div id="scene"></div>
+  <div id="chrome">
+    <div id="lockup"></div>
+    <div id="prog"><div id="progline"></div><div id="progfill"></div></div>
+    <div id="headline"><span class="k"></span><span class="h"></span></div>
+    <div id="subs"><span></span></div>
+  </div>
+</div>
+<script src="../work/timing.js"></script>
+<script src="../work/spec.js"></script>
+<script src="engine.js"></script>
+<script src="kit.js"></script>
+<script src="../work/custom.js"></script>
+<script>
+  // 调试：浏览器里打开 scenes.html#s03@4.2 看第 s03 幕第 4.2 秒；不带 @ 时按实际速度播放
+  (async () => {
+    const m = /^#(\w+)(?:@([\d.]+))?/.exec(location.hash || '');
+    if (!m || !window.__load) return;
+    const info = await window.__load(m[1]);
+    if (m[2]) return window.__frame(+m[2]);
+    const t0 = performance.now();
+    const tick = () => { const t = (performance.now() - t0) / 1000; window.__frame(Math.min(t, info.dur)); if (t < info.dur) requestAnimationFrame(tick); };
+    tick();
+  })();
+</script>
+</body>
+</html>

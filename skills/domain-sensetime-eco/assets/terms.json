@@ -1,0 +1,223 @@
+[
+ {
+  "re": "(?<!「)待确认(?!」)|待定|命名待定|以正式[^，。；」]{0,6}为准|以实际交付为准|以伙伴(实际)?上架为准|经 ?POC 验证后定型",
+  "flags": "g",
+  "why": "不确定的内容不进对客材料（先确认，或不写）；界面里的「待确认」作为界面概念时带引号",
+  "when": "external"
+ },
+ {
+  "re": "实习生|(?<![0-9])1\\s*[:：]\\s*[35](?![0-9])|梯队|内部组织训练|Lite\\s*FDE|L1\\s*[–-]\\s*L3|非销售\\s*FDE|四本账|三本账|七个数",
+  "flags": "g",
+  "why": "FDE 对客只讲「商汤原厂落地陪跑 / 客户成功服务」，不讲内部机制",
+  "when": "external"
+ },
+ {
+  "re": "CNI|[Cc]hannel",
+  "flags": "g",
+  "why": "不用 CNI 与 Channel 的写法：对客方案的对外主体写「商汤科技 / SenseTime」，产品介绍署名「商汤科技 · 生态渠道部 / SenseTime · Ecosystem Partnerships」",
+  "when": "external"
+ },
+ {
+  "re": "Dify|(?<!Raccoon )X\\s*中台|newAPI|OneAPI|LiteLLM",
+  "flags": "g",
+  "why": "对客不提底座来源平台与开源底座名",
+  "when": "external"
+ },
+ {
+  "re": "RKE2|K3s|\\bHelm\\b|GitOps|Prometheus|Grafana|vLLM|SGLang|VoxBox|MindIE|ModelScope|Hugging ?Face|Neo4j|FalkorDB|Tiptap|Hocuspocus",
+  "flags": "g",
+  "why": "容器、监控、推理后端与开源组件名不进对客材料，只讲通用层名",
+  "when": "external"
+ },
+ {
+  "re": "PaddleOCR|Docling|MinerU|Qwen|ColQwen|BGE|GME|Milvus|Qdrant|Vespa|RAGFlow|RAG-Anything|FunASR|MOSS|3D-Speaker|PySceneDetect|Elasticsearch",
+  "flags": "g",
+  "why": "RAG 选型组件名属对内调研，对客只讲通用层名",
+  "when": "external"
+ },
+ {
+  "re": "Token Plan\\s*平台本质上就是\\s*MaaS|MaaS\\s*平台的四个(组件|模块)|MaaS\\s*平台组件|Token Plan\\s*(平台\\s*)?[＋+与]\\s*Raccoon X|(高校|金融|报社|社内)\\s*Token Plan\\s*平台",
+  "flags": "g",
+  "why": "命名：平台统一叫 MaaS 平台，含多个模块，Token Plan 平台是其中之一、也可单独售卖；MaaS 方案含 MaaS 平台与 Raccoon X 两个独立产品，「MaaS 平台 ＋ Raccoon X」可写；总称不用 Token Plan",
+  "when": "external"
+ },
+ {
+  "re": "供应商管理|MaaS\\s*平台（API\\s*网关|MaaS\\s*平台：API\\s*网关|API\\s*网关[、与＋+]\\s*Token Plan|已有聚合平台|MaaS\\s*方案(的)?四个部分[^。；]{0,12}Raccoon Work",
+  "flags": "g",
+  "why": "MaaS 方案新口径：四个部分为聚合平台 · Token Plan 平台（含企业账户体系）· Raccoon X 智能体平台 · MaaS 门户，原 API 网关并入聚合平台；「供应商管理」对企业客户改叫企业账户体系；客户自有网关写「已有 API 网关或模型系统」；Raccoon Work 政数版按多产品组合加，不算四个部分之一",
+  "when": "external"
+ },
+ {
+  "re": "SG27|PL150|PPL|Quota|利润空间|预付门槛|分润|分成比例|供货价|总代|二代|一级代理|二级代理|代理商|回款|确收|毛利|盈亏",
+  "flags": "g",
+  "why": "对内经营信息与内部代号不进对客材料",
+  "when": "external"
+ },
+ {
+  "re": "FDEBuddy|FDE\\s*管理平台|项目管理小浣熊|FDE\\s*Buddy",
+  "flags": "gi",
+  "why": "FDEBuddy 已更名为 ProjectBuddy（项目小浣熊）",
+  "when": "external"
+ },
+ {
+  "re": "Muse|Rock\\s*X|\\bMAS\\b",
+  "flags": "g",
+  "why": "对客不点名个人 Agent 类产品；Raccoon X、MaaS 照写正确拼写",
+  "when": "external"
+ },
+ {
+  "re": "买油送车",
+  "flags": "g",
+  "why": "商业模式口号统一写「加油送车」",
+  "when": "external"
+ },
+ {
+  "re": "[0-9][0-9,.]*\\s*万?\\s*元|¥|￥|\\$\\s*[0-9]|[0-9.]+\\s*折|[三四五六七八九]折|[0-9][0-9,]*\\s*万?积分",
+  "flags": "g",
+  "why": "对外材料不写价格、折扣、金额与积分数值；Token Plan 公开价可以写（已放行）",
+  "when": "external",
+  "allow": [
+   "¥199",
+   "¥699",
+   "¥1,899",
+   "$30",
+   "$50",
+   "$100",
+   "199 元",
+   "699 元",
+   "1,899 元"
+  ]
+ },
+ {
+  "re": "Sowork|SOWORK|Swork|sowork|So Work",
+  "flags": "g",
+  "why": "拼写统一为 SoWork（S、W 大写）",
+  "when": "external"
+ },
+ {
+  "re": "RaccoonX|Raccoon-X|Raccoon\\s+x\\b|浣熊\\s*X|浣X",
+  "flags": "g",
+  "why": "中台名照写「Raccoon X」（带空格），中文名未定不自拟",
+  "when": "external"
+ },
+ {
+  "re": "RaccoonWork|Raccoon-Work|Raccoon\\s+work\\b|小浣熊企业版|浣熊企服版(?<!小浣熊企服版)",
+  "flags": "g",
+  "why": "桌面 AI 工具照写「Raccoon Work」；整套方案产品名为「小浣熊企服版」",
+  "when": "external"
+ },
+ {
+  "re": "Raccoon\\s+Buddy|Salesbuddy|Sales Buddy|SaelsBuddy|FDE\\s+Buddy|FdeBuddy|Fdebuddy",
+  "flags": "g",
+  "why": "品牌拼写：RaccoonBuddy 一个词，SalesBuddy 一个词；项目小浣熊的英文名是 ProjectBuddy",
+  "when": "external"
+ },
+ {
+  "re": "已上线|已验收|已落地|提升\\s*[0-9]+\\s*%|ROI\\s*[0-9]",
+  "flags": "g",
+  "why": "不写「已上线 / 已验收」与量化提升承诺",
+  "when": "external"
+ },
+ {
+  "re": "万象[^。；，]{0,24}(?<!不走|不支持|不按)加油送车",
+  "flags": "g",
+  "why": "万象平台可以私有化，但是项目型、单独付费，不走加油送车；只放行「不走 / 不支持加油送车」的写法",
+  "when": "external"
+ },
+ {
+  "re": "三层(额度|限额)|每周\\s*[·、]\\s*月度|月度总量|第三层\\s*·\\s*月度|校园卡月度额度",
+  "flags": "g",
+  "why": "Token Plan 按月付费，按周限额，没有月度限额",
+  "when": "external"
+ },
+ {
+  "re": "2\\.4\\d?\\s*万亿|二点四二?万亿|同比(增长)?\\s*22\\s*倍|二十二倍",
+  "flags": "g",
+  "why": "日均 Token 统一写「10 万亿+ / 天」，不再写 2.42 万亿与同比 22 倍",
+  "when": "external"
+ },
+ {
+  "re": "(约\\s*)?[356]\\s*万亿|[三五六]万亿|(预计|可达|将达)[^。；]{0,12}(10|十)\\s*万亿",
+  "flags": "g",
+  "why": "日均 Token 2026-12-05 起写「10 万亿+ / 天」，不再写 3 万亿、5 万亿、6 万亿，也不再写「预计 2026 年底可达 10 万亿」",
+  "when": "external"
+ },
+ {
+  "re": "500\\s*[+＋]\\s*(家\\s*)?(企业)?客户|500\\s*[多余]?\\s*家\\s*(企业)?客户|五百多家|服务\\s*500",
+  "flags": "g",
+  "why": "企业客户数对外统一写「服务数千家企业客户」，数字卡写「数千家 · 企业客户」",
+  "when": "external"
+ },
+ {
+  "re": "与客户共建|与社里共建|落地验证中|共建中|（第一版）",
+  "flags": "g",
+  "why": "对外四款小浣熊一致：客服、HR 小浣熊不标「与客户共建 · 落地验证中」，不写「第一版」",
+  "when": "external"
+ },
+ {
+  "re": "建设中|规划中|陆续上架|已上架|（规划）|（现有）|为可售项|均可售|^\\s*(可售|现有|规划)\\s*$",
+  "flags": "g",
+  "why": "套册不标注状态：不写可售 / 现有 / 建设中 / 规划",
+  "when": "external"
+ },
+ {
+  "re": "(?<![A-Za-z_/.-])(actions?|reviews?|know-how|deliverables?)(?![A-Za-z_/.-])",
+  "flags": "g",
+  "why": "中文语境里的英文词首字母大写：Review、Know-How、Deliverable",
+  "when": "external"
+ },
+ {
+  "re": "(?<!GitHub\\s*)(?<![A-Za-z0-9_.$/-])Actions?(?![A-Za-z0-9_(/-])(?:(?<=[·　-〿一-鿿＀-￯][^\\n]{0,30})|(?=[^\\n]{0,24}[·　-〿一-鿿＀-￯]))",
+  "flags": "g",
+  "why": "项目小浣熊界面用语 Action 改「任务」：中文语境不写 Action / Actions，写「任务」（如「任务闭环」「任务分解、分配、进展、关闭」）；GitHub Actions 与纯英文句子不在此列",
+  "when": "external"
+ },
+ {
+  "re": "对客户免费|（免费）|10\\s*月\\s*30\\s*日|10\\/30",
+  "flags": "g",
+  "why": "个人 AI 工具是方案的补充（员工自选、按需不强制），不写成「对客户免费」的起步路径；海外 MaaS 平台不写上线日期",
+  "when": "external"
+ },
+ {
+  "re": "某客户名|某伙伴名",
+  "flags": "g",
+  "why": "示例：把不能出现在通用材料里的客户与伙伴名称写成一条规则（名单自己维护，不随技能分发）；客户专属方案里用 allow 放行客户自己的名称",
+  "when": "external"
+ },
+ {
+  "re": "AI\\s*合成|由\\s*AI\\s*(生成|合成)",
+  "flags": "g",
+  "why": "画面与页面不显示「由 AI 合成」等字样",
+  "when": "all"
+ },
+ {
+  "re": "AI\\s*INFRA",
+  "flags": "gi",
+  "why": "写「AI 全栈」，不是「AI INFRA」",
+  "when": "all"
+ },
+ {
+  "re": "商汤科技\\s*[·・|｜]\\s*大模型生态渠道部",
+  "flags": "g",
+  "why": "署名统一写「商汤科技 · 生态渠道部」，不再带「大模型」",
+  "when": "all"
+ },
+ {
+  "re": "按产品发放席位|买多少用户[，,]?\\s*(就)?开通多少|智能体不占席位",
+  "flags": "g",
+  "why": "License 按智能体数量计（另有不带智能体的特殊用户 License），不再按产品给人发席位",
+  "when": "all"
+ },
+ {
+  "re": "买断|一次购买",
+  "flags": "g",
+  "why": "「买断」是内部说法：对外叫「永久授权版」（另一个版本叫「License 订阅版」）",
+  "when": "external"
+ },
+ {
+  "re": "两层限额|5\\s*小时(窗口)?限额|5\\s*小时\\s*[·、]\\s*每周",
+  "flags": "g",
+  "why": "Token Plan 已取消 5 小时限额，只保留每周限额：写「按月付费，按周限额，没有月度限额」",
+  "when": "external"
+ }
+]

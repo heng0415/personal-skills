@@ -1,0 +1,11 @@
+{
+  "name": "video-project",
+  "private": true,
+  "scripts": {
+    "check": "node engine/check.js",
+    "tts": "python3 engine/tts.py",
+    "qa": "node engine/capture.js --qa",
+    "record": "node engine/capture.js",
+    "assemble": "python3 engine/assemble.py"
+  }
+}

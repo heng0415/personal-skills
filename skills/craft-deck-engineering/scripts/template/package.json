@@ -1,0 +1,13 @@
+{
+  "name": "deck-project",
+  "private": true,
+  "scripts": {
+    "build": "node engine/build.js data_example.js",
+    "qa": "bash engine/qa_render.sh"
+  },
+  "dependencies": {
+    "image-size": "^1.1.1",
+    "jszip": "^3.10.1",
+    "pptxgenjs": "^3.12.0"
+  }
+}
